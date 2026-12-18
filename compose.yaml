@@ -1,0 +1,33 @@
+name: academy-room-booking
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_USER: learner
+      MYSQL_PASSWORD: local-training-only
+      MYSQL_DATABASE: acacia
+    ports:
+      - "127.0.0.1:34063:3306"
+    configs:
+      - source: setup
+        target: /docker-entrypoint-initdb.d/10-training.sql
+    volumes:
+      - labdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u learner -D cedar -e 'SELECT 1'"]
+      interval: 3s
+      timeout: 4s
+      retries: 40
+volumes:
+  labdata:
+configs:
+  setup:
+    content: |
+      -- Runs once, inside the disposable Compose database.
+      CREATE DATABASE bamboo;
+      CREATE DATABASE cedar;
+      CREATE DATABASE scratch;
+      GRANT ALL ON bamboo.* TO 'learner'@'%';
+      GRANT ALL ON cedar.* TO 'learner'@'%';
+      GRANT ALL ON scratch.* TO 'learner'@'%';
