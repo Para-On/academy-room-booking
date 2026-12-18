@@ -1,5 +1,5 @@
 -- T06 • Synthetic Acacia snapshot for the restore drill. Restore it into the sandbox catalog only:
---   docker compose exec -T db mysql -u learner -p sandbox < database/practice/T06-sandbox-dump.sql
+--   docker compose exec -T db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -u learner sandbox' < database/practice/T06-sandbox-dump.sql
 -- Then compare counts with the live acacia catalog. Expected: 2 sites, 2 rooms, 2 windows, 3 bookings.
 -- Booking times are stored in UTC: 01:00 UTC is 09:00 in Manila.
 

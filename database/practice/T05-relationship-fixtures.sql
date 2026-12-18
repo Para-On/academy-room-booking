@@ -1,6 +1,6 @@
 -- T05 • Prepared relationship and workflow fixtures for the scratch database.
 -- Run this AFTER your own sites and rooms DDL, and after inserting rooms 11 and 12:
---   docker compose exec -T db mysql -u learner -p scratch < database/practice/T05-relationship-fixtures.sql
+--   docker compose exec -T db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -u learner scratch' < database/practice/T05-relationship-fixtures.sql
 -- It assumes your room table is named rooms with a BIGINT primary key id.
 -- Booking times are stored in UTC: 01:00 UTC is 09:00 in Manila.
 DROP TABLE IF EXISTS practice_bookings;

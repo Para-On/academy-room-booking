@@ -48,10 +48,14 @@ This is a starter. The fixture schema and local identity picker help you explore
 The account picker simulates sessions. It is not real authentication. This is a local-only classroom app. Never expose it to a network or load customer data. Credentials in Compose work only on the disposable database. The application migrates three separate catalogs on startup. Scratch is for your SQL drills.
 
 ~~~sh
-docker compose exec db mysql -u learner -p scratch
+# type SQL by hand in the scratch catalog (type exit to leave)
+docker compose exec db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -u learner scratch'
+
+# run a whole SQL file in the scratch catalog
+docker compose exec -T db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -u learner scratch' < database/practice/T05-relationship-fixtures.sql
 ~~~
 
-Use the local demo password in compose.yaml. To stop while retaining data, use `docker compose stop`. For a full reset, stop the API, back up any scratch work, then run `docker compose down -v` from this repo only. This destroys this lab's database including scratch. Start again with the commands above.
+Both use the demo password already stored in the database container, so you type no password. Replace `scratch` with another catalog name when needed. Do not use `mysql -p` with a file: without a terminal it reads the password from the file and fails with "Access denied". On Windows, run these commands in Git Bash; if it says "the input device is not a TTY", put `winpty` in front of the first one. To stop while retaining data, use `docker compose stop`. For a full reset, stop the API, back up any scratch work, then run `docker compose down -v` from this repo only. This destroys this lab's database including scratch. Start again with the commands above.
 
 ## Verify your setup
 
