@@ -1,12 +1,10 @@
 import {test,expect} from '@playwright/test'
+import {signIn} from './lab.js'
 
 test('changing the company switches the live MySQL catalog',async ({page})=>{
-  await page.goto('/')
-  const open = page.getByRole('button',{name:'Open session'})
-  await open.click()
+  await signIn(page,'acacia',11)
   await expect(page.getByRole('cell',{name:/Acacia/})).toBeVisible()
-  await page.getByLabel('Company').selectOption('bamboo')
-  await open.click()
+  await signIn(page,'bamboo',11)
   await expect(page.getByRole('cell',{name:/Bamboo/})).toBeVisible()
   await expect(page.getByRole('cell',{name:/Acacia/})).toHaveCount(0)
 })

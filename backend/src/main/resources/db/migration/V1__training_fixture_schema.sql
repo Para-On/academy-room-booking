@@ -6,9 +6,11 @@ CREATE TABLE rooms(id BIGINT AUTO_INCREMENT PRIMARY KEY, code VARCHAR(12) UNIQUE
     site_id BIGINT NOT NULL,capacity INT NOT NULL CHECK(capacity BETWEEN 1 AND 100),active BOOLEAN NOT NULL DEFAULT TRUE,
     FOREIGN KEY(site_id) REFERENCES sites(id));
 CREATE TABLE windows(id BIGINT AUTO_INCREMENT PRIMARY KEY,room_id BIGINT NOT NULL,weekday INT NOT NULL,
-    opens TIME NOT NULL,closes TIME NOT NULL,UNIQUE(room_id,weekday),CHECK(weekday BETWEEN 1 AND 7 AND opens<closes),
+    opens TIME NOT NULL,closes TIME NOT NULL,CHECK(weekday BETWEEN 1 AND 7),
     FOREIGN KEY(room_id) REFERENCES rooms(id));
 CREATE TABLE bookings(id BIGINT AUTO_INCREMENT PRIMARY KEY, room_id BIGINT NOT NULL,requester_id INT NOT NULL,
     starts_at DATETIME NOT NULL,ends_at DATETIME NOT NULL,attendees INT NOT NULL,purpose VARCHAR(200) NOT NULL,
     status VARCHAR(16) DEFAULT 'PENDING',submitted_at TIMESTAMP(6) DEFAULT CURRENT_TIMESTAMP(6),decided_at TIMESTAMP(6) NULL,
-    decided_by INT,decline_reason VARCHAR(200),INDEX(room_id,status,starts_at), FOREIGN KEY(room_id) REFERENCES rooms(id));
+    decided_by INT,decline_reason VARCHAR(200),INDEX(room_id,status,starts_at),
+    pending_marker INT AS (IF(status='PENDING',1,NULL)), CONSTRAINT pending UNIQUE(requester_id,room_id,starts_at,ends_at,pending_marker),
+    FOREIGN KEY(room_id) REFERENCES rooms(id));

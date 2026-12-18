@@ -6,9 +6,18 @@ A three-week software engineering lab for programming students. The exercises ru
 
 [15-day lab guide](docs/LABS.md) · [Product requirements](docs/SPEC.md) · [Contributing](CONTRIBUTING.md)
 
+## Make your private copy
+
+Do not fork this repository: a fork of a public repository is public. Choose **Use this template → Create a new
+repository**, set the owner your mentor names, choose **Private**, and add your mentor as a collaborator.
+Clone your private copy and work only there. Reading this starter needs no GitHub organization membership.
+
 ## Start here
 
-Use JDK 17, Node 22.13+ with npm, Git and Docker Compose v2. Run from the repository root.
+You need JDK 17 or newer, Node 22.13 or newer with npm, Git, and Docker with Compose 2.23.1 or newer
+(`docker compose version`; older Compose cannot read the inline database setup). Allow about 3 GB of disk
+for images and caches and 8 GB of RAM. The first run downloads the MySQL image, Maven and npm packages,
+which takes 5–15 minutes on a classroom connection. Run every command from the repository root unless a step says otherwise.
 
 ~~~sh
 docker compose up -d --wait db
@@ -48,6 +57,27 @@ Use the local demo password in compose.yaml. To stop while retaining data, use `
 
 From backend, run `./mvnw test` for unit tests or `LAB_MYSQL=1 ./mvnw test` for integration tests with Compose running. On PowerShell set `$env:LAB_MYSQL="1"` first. One disabled T04 test is deliberately left for you to implement.
 
-From frontend, run `npm run lint`, `npm run test:run` and `npm run build`. With the API running, use `npx playwright install chromium` once and `npm run test:e2e`. The browser test starts Vite automatically and switches companies twice. For installed Chrome use `PW_CHANNEL=chrome npm run test:e2e`.
+From frontend, run `npm run lint`, `npm run test:run` and `npm run build`. Run `npx playwright install chromium` once (about 100 MB), then `npm run test:e2e`. With the database up, the browser test starts the API and Vite if they are not already running, then switches companies twice. For installed Chrome use `PW_CHANNEL=chrome npm run test:e2e`.
 
-The starter provides the session switcher and the Example tab. See `frontend/src/exercises.jsx` for the three page entry points and `backend/src/main/java/academy/Rules.java` for your first predicate. The reference tables keep the lab runnable. Create your own practice table with a new name for T07, then map it in your directory slice. Instructor assessments are separate from this public repository.
+The starter provides the session switcher and the Example tab. See `frontend/src/exercises.jsx` for the three page entry points and `backend/src/main/java/academy/Rules.java` for your first predicate. The reference tables keep the lab runnable. For T07, add a new V3 migration that creates a practice table with a new name, such as practice_directory, and map an entity to it. Never recreate or edit a reference table and never edit V1 or V2. From T09 your handlers use the reference directory table. Instructor assessments are separate from this public repository.
+
+## When something breaks
+
+- **Startup says "Found more than one migration with version"** • A deleted or renamed migration is still in `backend/target`. Run `./mvnw clean` from backend and start again.
+- **Startup says "Detected failed migration"** • Fix or delete the broken file, then run `scripts/repair-migrations.sh`. It clears the failed history row and keeps your data and scratch work. Do not use `docker compose down -v` for this.
+- **Port already in use** • Another copy of this lab is running. Stop it, or check with `lsof -i :8113` (macOS, Linux) or `netstat -ano | findstr 8113` (Windows).
+
+## Lab kit
+
+| Ticket | Supplied | Where |
+| --- | --- | --- |
+| T03 | Disposable practice remote with two author clones and a seeded mistake | `scripts/practice-remote.sh` |
+| T05 | Relationship and workflow fixtures for your scratch DDL | `database/practice/T05-relationship-fixtures.sql` |
+| T06 | Synthetic dump to restore into the sandbox catalog | `database/practice/T06-sandbox-dump.sql` |
+| T09–T10 | Request DTO, error envelope with field errors, paging helper | `TrainingApi.java`, `Problem.java`, `Support.java` |
+| T17 | Fixture reset and builders, two-client HTTP harness | `LabData.java`, `Fixtures.java`, `TwoClients.java` |
+| T18 | Prepared login for Playwright | `frontend/e2e/lab.js` |
+| T20, T23 | Prepared overlap race, adjacent-booking, rollback and role checks, disabled until your ticket | `DecisionChecksTest.java` |
+| T26 | Local release image, health check, backup and recovery | `scripts/release.sh`, `scripts/recover.sh`, `scripts/counts.sh` |
+
+The release rehearsal runs a container on 127.0.0.1:8123 beside your dev API and keeps its log and backups in `release/`, which Git ignores. It never deploys anywhere else.

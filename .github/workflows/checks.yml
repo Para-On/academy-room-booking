@@ -5,7 +5,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -29,6 +29,20 @@ jobs:
           npm run lint
           npm run test:run
           npm run build
+      - name: Start the API
+        working-directory: backend
+        run: |
+          nohup ./mvnw -q -B -ntp spring-boot:run > api.log 2>&1 &
+          timeout 120 sh -c 'until curl -fsS http://127.0.0.1:8113/actuator/health; do sleep 2; done'
+      - name: Verify API smoke and browser
+        run: |
+          scripts/smoke.sh
+          cd frontend
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+      - name: Show API log on failure
+        if: failure()
+        run: tail -n 80 backend/api.log || true
       - name: Stop training database
         if: always()
         run: docker compose down -v
