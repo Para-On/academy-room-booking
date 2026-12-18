@@ -1,0 +1,34 @@
+name: Training checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Start disposable database
+        run: docker compose up -d --wait db
+      - name: Verify Java and MySQL
+        working-directory: backend
+        run: LAB_MYSQL=1 ./mvnw -B -ntp test
+      - name: Verify React
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run test:run
+          npm run build
+      - name: Stop training database
+        if: always()
+        run: docker compose down -v

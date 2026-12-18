@@ -1,0 +1,21 @@
+package academy;
+
+import java.util.List;
+import java.util.concurrent.*;
+
+/** Give each client its own session. Seed and commit test data before calling. */
+final class TwoClients {
+    private TwoClients() {}
+
+    static <T> List<T> race(Callable<T> first, Callable<T> second) throws Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        CyclicBarrier gate = new CyclicBarrier(2);
+        try {
+            Future<T> a = pool.submit(() -> { gate.await(5, TimeUnit.SECONDS); return first.call(); });
+            Future<T> b = pool.submit(() -> { gate.await(5, TimeUnit.SECONDS); return second.call(); });
+            return List.of(a.get(15, TimeUnit.SECONDS), b.get(15, TimeUnit.SECONDS));
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+}

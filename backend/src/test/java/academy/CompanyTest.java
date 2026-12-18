@@ -35,4 +35,15 @@ class CompanyTest {
         api.perform(post("/api/session").contentType("application/json")
             .content("{\"company\":\"scratch\",\"id\":31}")).andExpect(status().isBadRequest());
     }
+
+    @Test void suppliedPathsAndStudentHooks() throws Exception {
+        var admin=select("acacia",31);
+        var employee=select("acacia",11);
+        api.perform(get("/api/windows").session(admin))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.items").isArray());
+        api.perform(get("/api/rooms/11").session(admin))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(11));
+        api.perform(get("/api/events").session(employee)).andExpect(status().isForbidden());
+        api.perform(delete("/api/rooms/11").session(employee)).andExpect(status().isForbidden());
+    }
 }
