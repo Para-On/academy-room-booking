@@ -9,7 +9,7 @@ An office coordinator must confirm meetings without double-booking rooms. Employ
 
 Employees 11 and 12 read rooms and windows, submit and see their own bookings only. Coordinator 21 sees the company queue and confirms or declines. Administrator 31 maintains rooms and windows. Auditor 41 reads all scoped records. Only coordinator decides.
 
-Room 11 R011 Bay seats 6 and room 12 R012 Cove seats 3 at site 1 North. Site 2 South starts empty. Both rooms open Monday 09:00–17:00. Use Monday 22 June 2026 and freeze now at 08:00 local that day. Bamboo room 11 seats 12 and has exclusive room 199. Cedar has sites only. Actors 11 and 12 are employees independent of room IDs. All unqualified examples start in Acacia. Reset before each independent scenario. Use three isolated MySQL schemas. Credentials, routing, audit writer, lookups and authenticated sessions are supplied in the future starter.
+Room 11 R011 Bay seats 6 and room 12 R012 Cove seats 3 at site 1 North. Site 2 South starts empty. Both rooms open Monday 09:00–17:00. Use Monday 22 June 2026 and freeze now at 08:00 local that day. Bamboo room 11 seats 12 and has exclusive room 199. Cedar has sites only. Actors 11 and 12 are employees independent of room IDs. All unqualified examples start in Acacia. Reset before each independent scenario. Use three isolated MySQL schemas. Credentials, routing, audit writer, lookups and authenticated sessions are supplied in the starter.
 
 ## Data dictionary
 
@@ -28,9 +28,9 @@ Use the common /api prefix. GET /rooms and GET /rooms/{id} serve the directory. 
 
 **RB-02** • Admin creates a window with roomId, weekday, opens and closes. Permit changes to times only. Reject reversed times, non-quarter hours and overnight ranges with 400. Refuse edits excluding an upcoming confirmed booking. No matching window means closed.
 
-**RB-03** • POST /bookings takes roomId, startsAt, endsAt, attendees and purpose. Require an active room, future start, 15-minute grid, whole attendees from 1 through capacity and duration 15–120 minutes. Require full containment in a single local opening window. Reject an identical pending submission by the same actor. Other pending requests may overlap.
+**RB-03** • POST /bookings takes roomId, startsAt, endsAt, attendees and purpose. Require an active room, future start, 15-minute grid, whole attendees from 1 through capacity and duration 15–120 minutes. Require full containment in a single local opening window. Reject an identical pending submission (same room, start and end) by the same actor with 409 DUPLICATE_PENDING. Other pending requests may overlap.
 
-**RB-04** • POST /bookings/{id}/confirm locks the room and rechecks status, capacity, future time, window and confirmed conflicts. Conflict exists if new start is before existing end AND new end is after existing start. Return 409 without changing PENDING on conflict. Otherwise mark CONFIRMED once.
+**RB-04** • POST /bookings/{id}/confirm locks the room and rechecks status, capacity, future time, window and confirmed conflicts. Conflict exists if new start is before existing end AND new end is after existing start. Return 409 BOOKING_CONFLICT without changing PENDING on conflict. Otherwise mark CONFIRMED once.
 
 **RB-05** • POST /bookings/{id}/decline with reason marks DECLINED with actor and time. Terminal rows cannot change. GET /bookings supports status and roomId. Show only own rows for employees. No recurring or multi-day bookings.
 

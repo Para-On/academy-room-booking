@@ -19,6 +19,19 @@ services:
       interval: 3s
       timeout: 4s
       retries: 40
+  # T26 release rehearsal: built and started by scripts/release.sh, never by `up` alone.
+  app:
+    profiles: [release]
+    image: academy-room-booking:${APP_VERSION:-local}
+    environment:
+      LAB_DB_HOST: db
+      LAB_DB_PORT: "3306"
+      SERVER_ADDRESS: 0.0.0.0
+    ports:
+      - "127.0.0.1:8123:8113"
+    depends_on:
+      db:
+        condition: service_healthy
 volumes:
   labdata:
 configs:
@@ -28,6 +41,8 @@ configs:
       CREATE DATABASE bamboo;
       CREATE DATABASE cedar;
       CREATE DATABASE scratch;
+      CREATE DATABASE sandbox;
       GRANT ALL ON bamboo.* TO 'learner'@'%';
       GRANT ALL ON cedar.* TO 'learner'@'%';
       GRANT ALL ON scratch.* TO 'learner'@'%';
+      GRANT ALL ON sandbox.* TO 'learner'@'%';

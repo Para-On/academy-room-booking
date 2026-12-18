@@ -19,3 +19,4 @@ playwright-report/
 *.local.sql
 *.local.properties
 artifacts/
+release/

@@ -17,12 +17,15 @@ public class Academy {
 
     static final List<String> COMPANIES = List.of("acacia", "bamboo", "cedar");
     static final ThreadLocal<String> tenant = new ThreadLocal<>();
+    // The release kit runs the API in a container next to MySQL; local runs keep the defaults.
+    static final String DB_HOST = System.getenv().getOrDefault("LAB_DB_HOST", "127.0.0.1") + ":"
+            + System.getenv().getOrDefault("LAB_DB_PORT", "34063");
 
     @Bean
     DataSource trainingDatabase() {
         Map<Object,Object> sources = new LinkedHashMap<>();
         for (String name : COMPANIES) {
-            String url = "jdbc:mysql://127.0.0.1:34063/" + name
+            String url = "jdbc:mysql://" + DB_HOST + "/" + name
                     + "?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true"
                     + "&sslMode=DISABLED&allowPublicKeyRetrieval=true";
             DataSource db = new DriverManagerDataSource(url, "learner", "local-training-only");
