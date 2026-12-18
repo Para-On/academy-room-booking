@@ -215,7 +215,7 @@ Check the supplied list of confirmed intervals for overlap on confirmation. Adja
 
 ### T21 • Triage three assigned defects
 
-Reproduce the three matched day 11 bugs supplied by the mentor, one per layer. State fixture, expected result, actual result and first failing boundary. Other defects are optional alternatives.
+Reproduce the three day 11 defects your mentor assigns, one per layer. Your mentor adds them to your board or private copy that morning. State fixture, expected result, actual result and first failing boundary.
 
 **Acceptance** • One UI, one API and one SQL failure reproduced. Each cites an acceptance case and a hypothesis.
 
